@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="bento-header anim-12d">
+    <div>
+        <h1 class="hero-title" style="font-size: 2rem; margin-bottom: 4px;">Intelligence Report</h1>
+        <p class="hero-subtitle" style="font-size: 0.95rem;">
+            File: <strong style="color: #fff;">{{ filename }}</strong> • Role: <strong style="color: #22d3ee;">{{ role
+                }}</strong> • {{ words }} words
+        </p>
+    </div>
+    <div class="nav-links no-print">
+        <button onclick="window.print()" class="btn-secondary-glass">🖨️ Export PDF</button>
+        <a href="{{ url_for('index') }}" class="btn-quantum" style="width: auto; padding: 12px 24px;">+ New Scan</a>
+    </div>
+</div>
+
+<div class="bento-grid-2">
+    <div class="holo-panel gauge-card anim-12d stagger-1">
+        <div class="z-pop-2">
+            <div class="field-label" style="justify-content: center;">Overall Resume Score</div>
+            <div class="big-metric"><span class="count-up" data-target="{{ score }}">0</span><span
+                    style="font-size: 1.4rem;">/100</span></div>
+            <div class="ring-wrap" style="margin: 0 auto;">
+                <svg viewBox="0 0 140 140">
+                    <circle class="ring-bg" cx="70" cy="70" r="60"></circle>
+                    <circle class="ring-fill" cx="70" cy="70" r="60" stroke="#6366f1" data-pct="{{ score }}"></circle>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="holo-panel gauge-card anim-12d stagger-2">
+        <div class="z-pop-2">
+            <div class="field-label" style="justify-content: center;">ATS Keyword Match</div>
+            <div class="big-metric"><span class="count-up" data-target="{{ ats }}">0</span><span
+                    style="font-size: 1.4rem;">%</span></div>
+            <div class="ring-wrap" style="margin: 0 auto;">
+                <svg viewBox="0 0 140 140">
+                    <circle class="ring-bg" cx="70" cy="70" r="60"></circle>
+                    <circle class="ring-fill" cx="70" cy="70" r="60" stroke="#22d3ee" data-pct="{{ ats }}"></circle>
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bento-grid-2">
+    <div class="holo-panel anim-12d stagger-2">
+        <div class="section-heading z-pop-1" style="color: #6ee7b7;">✅ Matched Role Skills ({{ matched|length }})</div>
+        <div class="pill-cloud z-pop-2">
+            {% if matched %}
+            {% for s in matched %}
+            <span class="skill-tag tag-pass">✓ {{ s }}</span>
+            {% endfor %}
+            {% else %}
+            <p class="hero-subtitle" style="font-size: 0.9rem;">No role-specific keywords detected yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="holo-panel anim-12d stagger-3">
+        <div class="section-heading z-pop-1" style="color: #fda4af;">🎯 Missing Target Skills ({{ missing|length }})
+        </div>
+        <div class="pill-cloud z-pop-2">
+            {% if missing %}
+            {% for s in missing %}
+            <span class="skill-tag tag-miss">+ {{ s }}</span>
+            {% endfor %}
+            {% else %}
+            <p style="color: #6ee7b7; font-size: 0.9rem;">All sample role keywords matched!</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="bento-grid-2">
+    <div class="holo-panel anim-12d stagger-3">
+        <div class="section-heading z-pop-1">📋 10-Point Structure Audit</div>
+        <ul class="audit-list z-pop-1">
+            {% for label, passed in checks.items() %}
+            <li class="audit-item">
+                <span>{{ label }}</span>
+                {% if passed %}
+                <span class="status-ok">+10 PTS</span>
+                {% else %}
+                <span class="status-no">MISSING</span>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="holo-panel anim-12d stagger-4">
+        <div class="section-heading z-pop-1" style="color: #67e8f9;">💡 AI Improvement Recommendations</div>
+        <ul class="tip-list z-pop-1" style="margin-bottom: 20px;">
+            {% for tip in tips %}
+            <li class="tip-item">{{ tip }}</li>
+            {% endfor %}
+        </ul>
+        <div class="field-label z-pop-1">Strategic Guidance</div>
+        <ul class="tip-list z-pop-1">
+            {% for fb in feedback %}
+            <li class="tip-item" style="border-left-color: #a855f7;">{{ fb }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

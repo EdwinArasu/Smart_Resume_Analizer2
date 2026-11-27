@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero-header anim-12d">
+    <div class="hero-badge">✦ Next-Gen Spatial ATS Engine</div>
+    <h1 class="hero-title">AI-Powered Resume Intelligence</h1>
+    <p class="hero-subtitle">Upload your PDF or DOCX resume to evaluate ATS compatibility, role keywords, and structural
+        completeness in real time.</p>
+</div>
+
+<div class="holo-panel anim-12d stagger-1" id="upload-panel" style="margin-bottom: 32px;">
+    <form method="POST" enctype="multipart/form-data" id="scan-form" class="form-grid z-pop-1">
+        <div>
+            <label for="role-select" class="field-label">01 // Select Target Job Role</label>
+            <select name="role" id="role-select" class="spatial-select">
+                {% for r in roles %}
+                <option value="{{ r }}">{{ r }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label class="field-label">02 // Upload Resume Document (PDF or DOCX)</label>
+            <label for="resume-file" class="portal-dropzone" id="drop-portal">
+                <div class="portal-icon-ring">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="2.2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                </div>
+                <div class="portal-title" id="drop-title">Drag & Drop your resume here, or click to browse</div>
+                <div class="portal-hint" id="drop-hint">Supports selectable PDF and DOCX files</div>
+                <input type="file" name="resume" id="resume-file" accept=".pdf,.docx" class="hidden-file-input"
+                    required>
+            </label>
+        </div>
+
+        <button type="submit" class="btn-quantum" id="scan-btn">
+            <span>⚡ Run Deep AI Resume Scan</span>
+        </button>
+    </form>
+</div>
+
+{% if history %}
+<div class="holo-panel anim-12d stagger-2">
+    <div class="section-heading z-pop-1">🕒 Recent Analysis Log</div>
+    <div style="overflow-x: auto;" class="z-pop-1">
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Document Name</th>
+                    <th>Target Role</th>
+                    <th>Resume Score</th>
+                    <th>ATS Match</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in history %}
+                <tr>
+                    <td>{{ row }}</td>
+                    <td><span class="role-chip">{{ row }}</span></td>
+                    <td><strong style="color: #fff;">{{ row }}</strong><span style="color: #64748b;">/100</span></td>
+                    <td><strong style="color: #22d3ee;">{{ row }}%</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<script>
+    const fileInput = document.getElementById("resume-file");
+    const dropPortal = document.getElementById("drop-portal");
+    const dropTitle = document.getElementById("drop-title");
+    const dropHint = document.getElementById("drop-hint");
+    const scanForm = document.getElementById("scan-form");
+    const uploadPanel = document.getElementById("upload-panel");
+    const scanBtn = document.getElementById("scan-btn");
+
+    fileInput.addEventListener("change", () => {
+        if (fileInput.files.length > 0) {
+            dropTitle.textContent = "✅ Ready: " + fileInput.files.name;
+            dropTitle.style.color = "#67e8f9";
+            dropHint.textContent = "Click 'Run Deep AI Resume Scan' below to analyze";
+        }
+    });
+
+    ["dragover", "dragleave", "drop"].forEach(ev => {
+        dropPortal.addEventListener(ev, e => {
+            e.preventDefault();
+            if (ev === "dragover") dropPortal.classList.add("is-dragover");
+            else dropPortal.classList.remove("is-dragover");
+
+            if (ev === "drop" && e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                dropTitle.textContent = "✅ Ready: " + e.dataTransfer.files.name;
+                dropTitle.style.color = "#67e8f9";
+            }
+        });
+    });
+
+    scanForm.addEventListener("submit", () => {
+        uploadPanel.classList.add("is-scanning");
+        scanBtn.innerHTML = "<span>🔮 Extracting & Scanning Neural Keywords...</span>";
+    });
+</script>
+{% endblock %}

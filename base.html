@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Smart Resume Analyzer AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <canvas id="holo-canvas"></canvas>
+
+    <header class="nav-dock">
+        <a href="{{ url_for('index') }}" class="nav-brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2">
+                <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+                <line x1="12" y1="22" x2="12" y2="15.5"></line>
+                <polyline points="22 8.5 12 15.5 2 8.5"></polyline>
+            </svg>
+            <span>Smart Resume Analyzer AI</span>
+        </a>
+        <nav class="nav-links">
+            <a href="{{ url_for('index') }}" class="nav-pill">Analyzer</a>
+            <a href="{{ url_for('about') }}" class="nav-pill">Architecture</a>
+        </nav>
+    </header>
+
+    <main class="spatial-wrapper">
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        {% for msg in messages %}
+        <div class="flash-banner anim-12d">⚠️ {{ msg }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // 1. 12D Holographic Card Tilt + Specular Light Glare
+            document.querySelectorAll(".holo-panel").forEach(panel => {
+                const sheen = document.createElement("div");
+                sheen.className = "holo-sheen";
+                panel.appendChild(sheen);
+
+                panel.addEventListener("mousemove", e => {
+                    const rect = panel.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const rx = ((y - rect.height / 2) / (rect.height / 2)) * -5;
+                    const ry = ((x - rect.width / 2) / (rect.width / 2)) * 5;
+
+                    panel.style.setProperty("--mx", `${x}px`);
+                    panel.style.setProperty("--my", `${y}px`);
+                    panel.style.transform = `perspective(1600px) rotateX(${rx}deg) rotateY(${ry}deg) scale3d(1.01, 1.01, 1.01)`;
+                });
+
+                panel.addEventListener("mouseleave", () => {
+                    panel.style.transform = "perspective(1600px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
+                });
+            });
+
+            // 2. Animated Count-Up Metrics
+            document.querySelectorAll(".count-up").forEach(el => {
+                const target = parseInt(el.dataset.target || "0", 10);
+                let curr = 0;
+                const step = Math.max(1, Math.ceil(target / 45));
+                const iv = setInterval(() => {
+                    curr += step;
+                    if (curr >= target) { el.textContent = target; clearInterval(iv); }
+                    else { el.textContent = curr; }
+                }, 20);
+            });
+
+            // 3. Animate SVG Radial Rings
+            document.querySelectorAll(".ring-fill").forEach(ring => {
+                const pct = parseInt(ring.dataset.pct || "0", 10);
+                const circumference = 377;
+                setTimeout(() => {
+                    ring.style.strokeDashoffset = circumference - (circumference * pct) / 100;
+                }, 250);
+            });
+
+            // 4. TRUE 3D ROTATING HOLOGRAPHIC POLYHEDRON + DEPTH STARFIELD
+            const canvas = document.getElementById("holo-canvas");
+            const ctx = canvas.getContext("2d");
+            let W = canvas.width = window.innerWidth;
+            let H = canvas.height = window.innerHeight;
+            let mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+
+            window.addEventListener("resize", () => {
+                W = canvas.width = window.innerWidth;
+                H = canvas.height = window.innerHeight;
+            });
+
+            window.addEventListener("mousemove", e => {
+                mouse.tx = (e.clientX - W / 2) * 0.0012;
+                mouse.ty = (e.clientY - H / 2) * 0.0012;
+            });
+
+            // 3D Icosahedron Vertices & Edges
+            const t = (1 + Math.sqrt(5)) / 2;
+            const rawVerts = [
+                [-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0],
+                [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t],
+                [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]
+            ];
+            const edges = [];
+            for (let i = 0; i < rawVerts.length; i++) {
+                for (let j = i + 1; j < rawVerts.length; j++) {
+                    const d = Math.hypot(
+                        rawVerts[i] - rawVerts[j],
+                        rawVerts[i] - rawVerts[j],
+                        rawVerts[i] - rawVerts[j]
+                    );
+                    if (d < 2.1) edges.push([i, j]);
+                }
+            }
+
+            // Multi-plane 3D Stars
+            const stars = Array.from({ length: 85 }, () => ({
+                x: (Math.random() - 0.5) * 1800,
+                y: (Math.random() - 0.5) * 1200,
+                z: Math.random() * 900 + 100
+            }));
+
+            let angleX = 0, angleY = 0;
+
+            function project3D(x, y, z, fov = 650) {
+                const scale = fov / (fov + z);
+                return { x: W / 2 + x * scale, y: H / 2 + y * scale, scale };
+            }
+
+            function render3D() {
+                ctx.clearRect(0, 0, W, H);
+                mouse.x += (mouse.tx - mouse.x) * 0.06;
+                mouse.y += (mouse.ty - mouse.y) * 0.06;
+                angleY += 0.004 + mouse.x;
+                angleX += 0.0025 + mouse.y;
+
+                // Render 3D Starfield moving toward viewer
+                stars.forEach(s => {
+                    s.z -= 1.4;
+                    if (s.z <= 10) s.z = 1000;
+                    const p = project3D(s.x, s.y, s.z);
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, Math.max(0.6, p.scale * 2.2), 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(147, 197, 253, ${Math.min(0.65, p.scale * 0.8)})`;
+                    ctx.fill();
+                });
+
+                // Rotate & Project 3D Holographic Core
+                const radius = Math.min(W, H) * 0.24;
+                const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+                const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+
+                const projected = rawVerts.map(([vx, vy, vz]) => {
+                    let x1 = vx * cosY - vz * sinY;
+                    let z1 = vz * cosY + vx * sinY;
+                    let y2 = vy * cosX - z1 * sinX;
+                    let z2 = z1 * cosX + vy * sinX;
+                    return project3D(x1 * radius, y2 * radius, z2 * radius + 350);
+                });
+
+                edges.forEach(([a, b]) => {
+                    ctx.beginPath();
+                    ctx.moveTo(projected[a].x, projected[a].y);
+                    ctx.lineTo(projected[b].x, projected[b].y);
+                    ctx.strokeStyle = "rgba(99, 102, 241, 0.22)";
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+                });
+
+                projected.forEach(pt => {
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, 3.2 * pt.scale, 0, Math.PI * 2);
+                    ctx.fillStyle = "rgba(34, 211, 238, 0.55)";
+                    ctx.fill();
+                });
+
+                requestAnimationFrame(render3D);
+            }
+            render3D();
+        });
+    </script>
+</body>
+
+</html>
